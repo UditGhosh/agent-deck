@@ -168,6 +168,15 @@ func TestCreateSessionTool_Crush(t *testing.T) {
 	}
 }
 
+// TUI session creation must produce Tool="goose"; the bare "goose" command is
+// kept so buildGooseCommand can expand it to `goose session` with env injection.
+func TestCreateSessionTool_Goose(t *testing.T) {
+	tool, command := createSessionTool("goose")
+	if tool != "goose" || command != "goose" {
+		t.Fatalf("createSessionTool(\"goose\") = (%q, %q), want (\"goose\", \"goose\")", tool, command)
+	}
+}
+
 // TUI session creation must produce Tool="hermes" rather than
 // Tool="shell" with Command="hermes", matching the tmux/userconfig
 // wiring for the Hermes Agent CLI integration.

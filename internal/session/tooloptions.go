@@ -479,6 +479,87 @@ func StripResumeFields(raw json.RawMessage) json.RawMessage {
 	return cleaned
 }
 
+// GooseOptions holds launch options for goose CLI sessions.
+// Binary: `goose` from the Agentic AI Foundation. Launched via `goose session`.
+// These flags attach to the `session` subcommand.
+type GooseOptions struct {
+	// ResumeSessionID maps to `--resume --session-id <id>` (resume a specific
+	// goose session). Empty means no id-based resume.
+	ResumeSessionID string `json:"resume_session_id,omitempty"`
+	// ResumeName maps to `--resume --name <name>` (resume a named session).
+	// Used only when ResumeSessionID is empty.
+	ResumeName string `json:"resume_name,omitempty"`
+	// ContinueLast maps to bare `--resume` (resume the most recent session).
+	// Used only when neither ResumeSessionID nor ResumeName is set.
+	ContinueLast bool `json:"continue_last,omitempty"`
+	// Fork adds `--fork` (copy history into a new session). goose requires this
+	// to be combined with a resume, so it is only emitted alongside one.
+	Fork bool `json:"fork,omitempty"`
+	// AutoMode, when non-nil, overrides [goose].auto_mode for this session.
+	// true => GOOSE_MODE=auto is injected at launch.
+	AutoMode *bool `json:"auto_mode,omitempty"`
+}
+
+// ToolName returns "goose"
+func (o *GooseOptions) ToolName() string {
+	return "goose"
+}
+
+// ToArgs returns the `goose session` flags for these options.
+// goose only accepts --session-id/--fork together with --resume, so this never
+// emits them without --resume.
+func (o *GooseOptions) ToArgs() []string {
+	var args []string
+	resuming := true
+	switch {
+	case o.ResumeSessionID != "":
+		args = append(args, "--resume", "--session-id", o.ResumeSessionID)
+	case o.ResumeName != "":
+		args = append(args, "--resume", "--name", o.ResumeName)
+	case o.ContinueLast:
+		args = append(args, "--resume")
+	default:
+		resuming = false
+	}
+	if o.Fork && resuming {
+		args = append(args, "--fork")
+	}
+	return args
+}
+
+// NewGooseOptions creates GooseOptions with defaults from global config.
+func NewGooseOptions(config *UserConfig) *GooseOptions {
+	opts := &GooseOptions{}
+	if config != nil && config.Goose.AutoMode {
+		auto := true
+		opts.AutoMode = &auto
+	}
+	return opts
+}
+
+// UnmarshalGooseOptions deserializes GooseOptions from JSON wrapper.
+func UnmarshalGooseOptions(data json.RawMessage) (*GooseOptions, error) {
+	if len(data) == 0 {
+		return nil, nil
+	}
+
+	var wrapper ToolOptionsWrapper
+	if err := json.Unmarshal(data, &wrapper); err != nil {
+		return nil, err
+	}
+
+	if wrapper.Tool != "goose" {
+		return nil, nil
+	}
+
+	var opts GooseOptions
+	if err := json.Unmarshal(wrapper.Options, &opts); err != nil {
+		return nil, err
+	}
+
+	return &opts, nil
+}
+
 // UnmarshalClaudeOptions deserializes ClaudeOptions from JSON wrapper
 func UnmarshalClaudeOptions(data json.RawMessage) (*ClaudeOptions, error) {
 	if len(data) == 0 {

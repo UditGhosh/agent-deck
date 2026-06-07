@@ -3111,6 +3111,8 @@ func (i *Instance) StartWithMessage(message string) error {
 		command = i.buildCopilotCommand(i.Command)
 	case i.Tool == "crush":
 		command = i.buildCrushCommand(i.Command)
+	case i.Tool == "goose":
+		command = i.buildGooseCommand(i.Command)
 	case i.Tool == "cursor":
 		command = i.buildCursorCommand(i.Command, false)
 	case i.Tool == "hermes":
@@ -5686,6 +5688,8 @@ func (i *Instance) Restart() error {
 			command = i.buildCopilotCommand(i.Command)
 		case i.Tool == "crush":
 			command = i.buildCrushCommand(i.Command)
+		case i.Tool == "goose":
+			command = i.buildGooseCommand(i.Command)
 		case i.Tool == "cursor":
 			command = i.buildCursorCommand(i.Command, true)
 		case i.Tool == "hermes":
@@ -7226,6 +7230,7 @@ var builtinAgentTools = map[string]bool{
 	"cursor":   true,
 	"hermes":   true,
 	"crush":    true,
+	"goose":    true,
 }
 
 // isBuiltinAgentTool reports whether tool is a first-party agent (or a custom

@@ -5,11 +5,11 @@ import (
 	"testing"
 )
 
-// canonicalBuiltins is the canonical 11, in the precedence order that
+// canonicalBuiltins is the canonical 12, in the precedence order that
 // Registry.Match() (and the legacy detectTool() switch) walk.
 var canonicalBuiltins = []string{
 	"claude", "opencode", "gemini", "codex", "pi",
-	"copilot", "crush", "cursor", "hermes", "aider", "shell",
+	"copilot", "crush", "cursor", "hermes", "goose", "aider", "shell",
 }
 
 func TestRegistry_AllReturnsCanonical11(t *testing.T) {
@@ -60,6 +60,9 @@ func TestRegistry_MatchAllBranches(t *testing.T) {
 		{"cursor agent subcommand", "cursor agent", "cursor"},
 		// hermes
 		{"hermes bare", "hermes", "hermes"},
+		// goose
+		{"goose bare", "goose", "goose"},
+		{"goose session subcommand", "goose session", "goose"},
 		// aider has NO detect arm — commands containing "aider" map to shell
 		{"aider falls through to shell", "aider", "shell"},
 		// shell fallback

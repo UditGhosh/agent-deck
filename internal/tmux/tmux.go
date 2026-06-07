@@ -538,7 +538,7 @@ func SupportsHyperlinks() bool {
 }
 
 // Tool detection patterns (used by DetectTool for initial tool identification)
-var toolDetectionOrder = []string{"claude", "gemini", "opencode", "codex", "copilot", "crush", "cursor", "hermes", "pi"}
+var toolDetectionOrder = []string{"claude", "gemini", "opencode", "codex", "copilot", "crush", "cursor", "hermes", "goose", "pi"}
 
 var toolDetectionPatterns = map[string][]*regexp.Regexp{
 	"claude": {
@@ -576,6 +576,12 @@ var toolDetectionPatterns = map[string][]*regexp.Regexp{
 		// Hermes Agent CLI (github.com/NousResearch/hermes-agent).
 		regexp.MustCompile(`(?i)\bhermes\s+agent\b`),
 		regexp.MustCompile(`(?i)\bnous\s*research\b`),
+	},
+	"goose": {
+		// goose (github.com/aaif-goose/goose). Distinct phrases to avoid
+		// colliding with the English word "goose".
+		regexp.MustCompile(`(?i)\bgoose\s+session\b`),
+		regexp.MustCompile(`(?i)\bgoose>\s*`),
 	},
 	"pi": {
 		regexp.MustCompile(`(?mi)^\s*pi>\s*`),
@@ -615,6 +621,8 @@ func detectToolFromCommand(command string) string {
 			return "cursor"
 		case "hermes":
 			return "hermes"
+		case "goose":
+			return "goose"
 		case "pi":
 			return "pi"
 		}
@@ -637,6 +645,8 @@ func detectToolFromCommand(command string) string {
 		return "cursor"
 	case strings.Contains(cmdLower, "hermes"):
 		return "hermes"
+	case strings.Contains(cmdLower, "goose"):
+		return "goose"
 	case strings.Contains(cmdLower, " pi ") || strings.HasPrefix(cmdLower, "pi "):
 		return "pi"
 	default:

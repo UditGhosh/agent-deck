@@ -128,6 +128,9 @@ type UserConfig struct {
 	// Hermes defines Hermes Agent CLI integration settings
 	Hermes HermesSettings `toml:"hermes"`
 
+	// Goose defines goose CLI integration settings (Agentic AI Foundation)
+	Goose GooseSettings `toml:"goose"`
+
 	// Worktree defines git worktree preferences
 	Worktree WorktreeSettings `toml:"worktree"`
 
@@ -1248,6 +1251,38 @@ type CrushSettings struct {
 	// YoloMode enables --yolo flag for Crush sessions (auto-accept all
 	// permission prompts). Default: false
 	YoloMode bool `toml:"yolo_mode"`
+}
+
+// GooseSettings defines goose CLI configuration. Binary: `goose` from the
+// Agentic AI Foundation (github.com/aaif-goose/goose). Interactive TUI launched
+// via `goose session`.
+//
+// Unlike most agents, `goose session` has no --model/--provider/--yolo flags;
+// model, provider, and permission mode are configured via goose's own
+// config.yaml or via environment variables. agent-deck therefore injects
+// GOOSE_MODEL / GOOSE_PROVIDER / GOOSE_MODE as env-var prefixes at launch (see
+// buildGooseCommand in goose.go), mirroring how Codex prepends CODEX_HOME.
+type GooseSettings struct {
+	// Command overrides the default binary/invocation for goose sessions.
+	// Supports flags (e.g., "goose --debug"). Default: "goose"
+	Command string `toml:"command"`
+
+	// EnvFile is a .env file specific to goose sessions (sourced before the
+	// `goose` command runs, like [gemini].env_file). Optional.
+	EnvFile string `toml:"env_file"`
+
+	// AutoMode injects GOOSE_MODE=auto so goose runs tools without approval
+	// prompts (goose's closest equivalent to other agents' --yolo). Per-session
+	// GooseOptions.AutoMode overrides this. Default: false
+	AutoMode bool `toml:"auto_mode"`
+
+	// DefaultModel injects GOOSE_MODEL for new goose sessions. Optional;
+	// falls back to goose's own config.yaml when empty.
+	DefaultModel string `toml:"default_model"`
+
+	// DefaultProvider injects GOOSE_PROVIDER for new goose sessions. Optional;
+	// falls back to goose's own config.yaml when empty.
+	DefaultProvider string `toml:"default_provider"`
 }
 
 // WorktreeSettings contains git worktree preferences.
@@ -2521,6 +2556,8 @@ func GetToolIcon(toolName string) string {
 		return "📝"
 	case "hermes":
 		return "☤"
+	case "goose":
+		return "🪿"
 	case "pi":
 		return "π"
 	case "shell":

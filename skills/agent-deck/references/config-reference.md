@@ -12,6 +12,7 @@ All options for `~/.agent-deck/config.toml`.
 - [[codex] Section](#codex-section)
 - [[copilot] Section](#copilot-section)
 - [[hermes] Section](#hermes-section)
+- [[goose] Section](#goose-section)
 - [[docker] Section](#docker-section)
 - [[worktree] Section](#worktree-section)
 - [[logs] Section](#logs-section)
@@ -229,6 +230,33 @@ yolo_mode = false
 Status detection: process-alive/dead only. Content-sniffing planned for future release.
 
 When using a different Codex home, prefer an inline command such as `CODEX_HOME=~/.codex-work codex` or export `CODEX_HOME` before starting agent-deck. Shell aliases are allowed, but agent-deck cannot infer `CODEX_HOME` hidden inside an alias for resume-file discovery.
+
+## [goose] Section
+
+goose CLI integration settings ([Agentic AI Foundation / aaif-goose/goose](https://github.com/aaif-goose/goose)). agent-deck launches the interactive TUI via `goose session`.
+
+```toml
+[goose]
+command = "goose"
+env_file = "~/.goose.env"
+auto_mode = false
+default_model = "claude-sonnet-4"
+default_provider = "anthropic"
+```
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `command` | string | `"goose"` | Override the binary/invocation. Supports flags (e.g., `"goose --debug"`). agent-deck appends the `session` subcommand. |
+| `env_file` | string | `""` | A .env file sourced for goose sessions only. See [Path Resolution](#path-resolution). |
+| `auto_mode` | bool | `false` | Injects `GOOSE_MODE=auto` so goose runs tools without approval prompts (goose's equivalent of other agents' `--yolo`). |
+| `default_model` | string | `""` | Injects `GOOSE_MODEL` for new sessions. Falls back to goose's own `config.yaml` when empty. |
+| `default_provider` | string | `""` | Injects `GOOSE_PROVIDER` for new sessions. Falls back to goose's own `config.yaml` when empty. |
+
+Unlike most agents, `goose session` has no `--model` / `--provider` / `--yolo` flags — model, provider, and permission mode are environment/config driven. agent-deck therefore injects `GOOSE_MODEL` / `GOOSE_PROVIDER` / `GOOSE_MODE` as environment-variable prefixes at launch (the same mechanism Codex uses for `CODEX_HOME`). Run `goose configure` once to set up your provider and API keys before launching from agent-deck.
+
+Sessions are resumed via per-session options (`--resume --session-id <id>` / `--name <name>`), not by scanning disk, because goose stores sessions in SQLite.
+
+Status detection: process-alive/dead plus generic prompt detection.
 
 ## [docker] Section
 
@@ -613,6 +641,12 @@ env_file = "~/.copilot.env"
 command = "hermes --model gpt-5.5-pro --provider openai"
 env_file = "~/.hermes.env"
 yolo_mode = false
+
+[goose]
+env_file = "~/.goose.env"
+auto_mode = false
+default_model = "claude-sonnet-4"
+default_provider = "anthropic"
 
 [docker]
 default_enabled = false
